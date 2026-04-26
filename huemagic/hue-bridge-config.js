@@ -253,15 +253,23 @@ module.exports = function(RED)
 
 						if(scope.resources[targetId])
 						{
-							// GET PREVIOUS STATE
-							previousState = scope.resources[targetId]["services"][type][id];
+							const targetServices = scope.resources[targetId]["services"] || {};
+							const targetServiceStates = targetServices[type];
+
+							// Resource/service can arrive out of order on SSE updates.
+							// If state is not in cache yet, skip this update instead of crashing.
+							if(targetServiceStates && targetServiceStates[id])
+							{
+								// GET PREVIOUS STATE
+								previousState = targetServiceStates[id];
+							}
 
 							// IS BUTTON? -> REMOVE PREVIOUS STATES
-							if(type === "button")
+							if(type === "button" && targetServices["button"])
 							{
-								for (const [oneButtonID, oneButton] of Object.entries(scope.resources[targetId]["services"]["button"]))
+								for (const [oneButtonID, oneButton] of Object.entries(targetServices["button"]))
 								{
-									delete scope.resources[targetId]["services"]["button"][oneButtonID]["button"];
+									delete targetServices["button"][oneButtonID]["button"];
 								}
 							}
 						}
@@ -273,7 +281,7 @@ module.exports = function(RED)
 					}
 
 					// NO PREVIOUS STATE?
-					if(!previousState) { return false; }
+					if(!previousState) { continue; }
 
 					// IS LIGHT? -> REMOVE PREVIOUS GRADIENT COLORS
 					if(type === "light" && resource["gradient"])
