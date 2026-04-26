@@ -273,7 +273,7 @@ module.exports = function(RED)
 					}
 
 					// NO PREVIOUS STATE?
-					if(!previousState) { return false; }
+					if(!previousState) { continue; }
 
 					// IS LIGHT? -> REMOVE PREVIOUS GRADIENT COLORS
 					if(type === "light" && resource["gradient"])
